@@ -1,0 +1,52 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Vehicle {
+  id: Int!
+  first_name: String!
+  last_name: String!
+  email: String!
+  car_make: String!
+  car_model: String!
+  vin: String!
+  manufactured_date: DateTime!
+  ageOfVehicle: Int!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Query {
+  vehicles(page: Int!): [Vehicle!]!
+  searchVehicles(model: String!): [Vehicle!]!
+}
+
+type Mutation {
+  createVehicle(input: CreateVehicleInput!): Vehicle!
+  updateVehicle(id: Int!, input: UpdateVehicleInput!): Vehicle!
+  deleteVehicle(id: Int!): Boolean!
+}
+
+input CreateVehicleInput {
+  first_name: String!
+  last_name: String!
+  email: String!
+  car_make: String!
+  car_model: String!
+  vin: String!
+  manufactured_date: DateTime!
+}
+
+input UpdateVehicleInput {
+  id: Int!
+  first_name: String
+  last_name: String
+  email: String
+  car_make: String
+  car_model: String
+  vin: String
+  manufactured_date: DateTime
+}

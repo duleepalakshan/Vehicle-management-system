@@ -1,0 +1,90 @@
+services:
+  db:
+    image: postgres:15
+    container_name: vehicle_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Seu@993172090V
+      POSTGRES_DB: vehicle_management
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    # 🟢 FIX: මෙය අලුතින් එකතු කරන්න
+    # මෙම විධානය මඟින් postgres container එක initialisation script එකක් ධාවනය කරන බවට සහතික කරයි.
+    command: postgres -c fsync=off
+
+  redis:
+    image: redis:7
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api-service:
+    build: ./api-service
+    container_name: api_service
+    restart: always
+    env_file:
+      - ./api-service/.env
+    depends_on:
+      - db
+      - redis
+    ports:
+      - "3001:3001"
+    volumes:
+      - api_uploads:/app/uploads
+    networks:
+      - app_net
+
+  batch-job-service:
+    build: ./batch-job-service
+    container_name: batch_job_service
+    restart: always
+    env_file:
+      - ./batch-job-service/.env
+    depends_on:
+      - db
+      - redis
+    ports:
+      - "3002:3002"
+    volumes:
+      - api_uploads:/app/uploads
+    networks:
+      - app_net
+
+  ui-service:
+    build:
+      context: ./ui-service
+    container_name: ui_service
+    restart: always
+    env_file:
+      - ./ui-service/.env.local
+    depends_on:
+      - api-service
+    ports:
+      - "3000:3000"
+    networks:
+      - app_net
+
+networks:
+  app_net:
+
+volumes:
+  db_data:
+  api_uploads:

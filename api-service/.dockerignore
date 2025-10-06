@@ -1,0 +1,21 @@
+# Node modules and build output
+node_modules
+dist
+uploads
+
+# Config and environment
+.env
+Dockerfile
+.dockerignore
+*.log
+
+# Version control and editor configs
+.git
+.gitignore
+README.md
+*.md
+*.tsbuildinfo
+
+# IDE/editor/system files
+.vscode/
+*.DS_Store
